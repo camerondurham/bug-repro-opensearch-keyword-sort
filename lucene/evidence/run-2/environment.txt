@@ -1,0 +1,12 @@
+Base 10c5ea05efd9292b41f92b7acbdc6c27da43c167
+Head a4c88f2210c5109ef4b1a47b17e61737c9cb115f
+JVM -Xms2g -Xmx2g -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED
+Linux 6.18.64 x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+openjdk version "25.0.2" 2026-01-20
+OpenJDK Runtime Environment (build 25.0.2+10-69)
+OpenJDK 64-Bit Server VM (build 25.0.2+10-69, mixed mode, sharing)
+javac 25.0.2
+Python 3.12.16
+87f052b53e0d13b1ac70225d197943ba50853ec91a75999e047a29cbb773c372  base.tgz
+b7deef597d48926f553359f9c09cab521b12cf0474000006b5ddcfd8bb89c443  tmp/TermOrdValComparator.java
