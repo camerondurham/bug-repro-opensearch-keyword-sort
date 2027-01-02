@@ -1,5 +1,7 @@
 # Should keyword sort skip postings on high-cardinality segments?
 
+**[Follow-up with two keyword sorts and three pages](handoff/README.md)** · Test a temporary doc-values skipper against the Apache PR using GeoNames records, OpenSearch-style cursors and a separate control that forces a switch to postings. [Paired timings and counters](handoff/evidence/summary.md)
+
 [Lucene #17069](https://github.com/apache/lucene/pull/17069) avoided all 22,794 postings list opens on the [198k fixture](../repro.py). With one million unique keys in one segment, it opened 1,024 lists and the collector reported 287,115 hits versus 1,000,000 with a fixed cutoff.
 
 Median milliseconds per search, **[original run](evidence/run-1/summary.md) / [repeat with this runner](evidence/run-2/summary.md)**. Compare columns within each run.

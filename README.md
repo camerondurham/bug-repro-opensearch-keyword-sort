@@ -23,7 +23,7 @@ Three local repetitions also showed the setting effect. See the [original local 
 
 </details>
 
-The separate [Lucene #17069 benchmark](lucene/README.md) compares the proposed fix with a per-segment term cutoff on this fixture and a one-million-document segment. It measures Lucene search time directly.
+The separate [Lucene #17069 benchmark](lucene/README.md) compares the proposed fix with a per-segment term cutoff on this fixture and a one-million-document segment. A [paginated follow-up](lucene/handoff/README.md) tests two keyword sorts and a temporary doc-values skipper on GeoNames records. Both measure Lucene search time directly.
 
 ## Reproduce the issue
 

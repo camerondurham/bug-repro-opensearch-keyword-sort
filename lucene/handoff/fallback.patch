@@ -1,0 +1,43 @@
+--- a/lucene/core/src/java/org/apache/lucene/search/comparators/TermOrdValComparator.java
++++ b/lucene/core/src/java/org/apache/lucene/search/comparators/TermOrdValComparator.java
+@@ -563,6 +563,8 @@
+     private final String field;
+     private final boolean dense;
+     private final TermsEnum docValuesTerms;
++    private boolean fallbackChecked;
++    private SkipperBasedCompetitiveState fallback;
+     // Current competitive range, terms outside of it are lazily removed from the disjunction
+     private int competitiveMinOrd;
+     private int competitiveMaxOrd;
+@@ -629,6 +631,23 @@
+       final long remainingDocs = (long) maxDoc - nextDoc;
+       if (size > maxTerms
+           || (disjunction == null && (long) size * MIN_REMAINING_DOCS_PER_TERM > remainingDocs)) {
++        // Only the ratio test rejected this range. Keep checking the original gate on updates.
++        if (dense && size <= maxTerms && disjunction == null) {
++          if (fallbackChecked == false) {
++            fallbackChecked = true;
++            FieldInfo info = context.reader().getFieldInfos().fieldInfo(field);
++            if (info.docValuesSkipIndexType() != DocValuesSkipIndexType.NONE) {
++              DocValuesSkipper candidate = context.reader().getDocValuesSkipper(field);
++              if (candidate != null && candidate.docCount() == maxDoc && candidate.maxValueCount() == 1) {
++                fallback = new SkipperBasedCompetitiveState(context, candidate);
++                iterator.update(fallback.iterator);
++              }
++            }
++          }
++          if (fallback != null) {
++            fallback.update(minOrd, maxOrd, nextDoc);
++          }
++        }
+         if (dense == false && docsWithField == null) {
+           docsWithField = getSortedDocValues(context, field);
+           iterator.update(docsWithField);
+@@ -636,6 +655,7 @@
+       } else if (disjunction == null) {
+         init(minOrd, maxOrd);
+         iterator.update(disjunctionIterator);
++        fallback = null;
+       } else {
+         // The competitive range only shrinks. Rebuilding the queue here would cost O(size) on
+         // every competitive hit, so terms that fall out of range are dropped lazily instead.
